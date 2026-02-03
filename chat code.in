@@ -1,0 +1,89 @@
+go atlas
+mesh three.d
+
+x.m 1=0.00 s=0.002
+x.m l=0.05 spac=0.002
+
+y.m l=-0.01    s=0.001	
+y.m l=-0.004    s=0.0003
+y.m l= 0.003    s=0.0003
+y.m l= 0.004    s=0.0005
+y.m l= 0.005    s=0.0005
+y.m l= 0.006    s=0.0005
+
+z.m l= -0.006    s=0.0005
+z.m l= -0.005    s=0.0005
+z.m l= -0.004   s=0.0005
+z.m l=-0.003    s=0.0003
+z.m l= 0.003    s=0.0003
+z.m l= 0.004    s=0.0005
+z.m l= 0.005    s=0.0005
+z.m l= 0.006    s=0.0005
+
+region num=3 material= 
+
+material material=CuInGaSe \
+         permittivity=13.6 \
+         affinity=4.5 \
+         eg300=1.04 \
+         nc300=2.8e19 \
+         nv300=1.04e19
+
+
+region num=1 material=Silicon \
+       x.min=0 x.max=0.04 \
+       y.min=-0.004 y.max=0.004 \
+       z.min=-0.004 z.max=0.04
+
+region num=2 material=CuInGaSe \
+       x.min=0.0 x.max=0.05 \
+       z.min=-0.006 z.max=0.006
+        y.min=-0.01 y.max=-0.004 
+
+region num=3 material=Aluminum \
+       x.min=0.01 x.max=0.04 \
+       y.min=0.045 y.max=0.05 \
+       z.min=0 z.max=0.05
+
+
+electrode name=source \
+          x.min=0 x.max=0.01 \
+          y.min=0 y.max=0.04 \
+          z.min=0 z.max=0.05
+
+electrode name=drain \
+          x.min=0.04 x.max=0.05 \
+          y.min=0 y.max=0.04 \
+          z.min=0 z.max=0.05
+
+electrode name=gate \
+          x.min=0.01 x.max=0.04 \
+          y.min=0.045 y.max=0.05 \
+          z.min=0 z.max=0.05
+
+############################################
+
+doping uniform region=1 n.type conc=1e15
+doping uniform x.min=0 x.max=0.01 n.type conc=1e20
+doping uniform x.min=0.04 x.max=0.05 n.type conc=1e20
+
+
+models srh conmob fldmob fermi
+
+
+contact name=gate workfunc=4.7
+
+
+solve init
+
+solve vdrain=0.05
+solve vgate=0.0
+solve vgate=0.5
+solve vgate=1.0
+
+
+log outf=finfet_fixed.log
+save outf=finfet_fixed.str
+
+tonyplot finfet_fixed.log
+quit
